@@ -2,6 +2,16 @@
 
 What changed in these templates, newest first.
 
+## 1.3.0 · 2026-12-14 · Getting the templates into your AI
+
+**Added**
+- `USE-WITH-AI.md`: how to get a copy (Use this template, Download ZIP, `git clone`, or one
+  template folder with `degit`), open it in Claude Code, Codex (CLI, app and cloud), Cursor,
+  GitHub Copilot, Gemini CLI, other coding AIs and AI chats, example requests, and how to check
+  and keep the changes.
+- A pointer to it at the top of the README.
+- The repository is a GitHub template: **Use this template** makes your own copy in one click.
+
 ## 1.2.0 · 2026-12-14 · Mapbox for the discover map
 
 **Added**
