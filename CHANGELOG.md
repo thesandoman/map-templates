@@ -2,6 +2,24 @@
 
 What changed in these templates, newest first.
 
+## 1.2.0 · 2026-12-14 · Mapbox for the discover map
+
+**Added**
+- The discover map can run on **Mapbox**, as the Jurrgun Discover map does: the 3D Mapbox
+  Standard style (buildings and landmarks, day or night light) or satellite. Add a public
+  `pk.` token in ✎ Edit → Page & look, or as `mapbox.token` in `my-places.js`. Without a token,
+  or if Mapbox can't load, the free map shows as before.
+- Step-by-step Mapbox setup in `discover-map-template/README.md` → "Use Mapbox": make an account,
+  create a URL-restricted public token, add it, test on your computer, and optionally keep your own copy of Mapbox GL JS.
+- A warning if a secret `sk.` token is pasted.
+- The `mapbox` setting is now in the "Use your AI" request and in `AGENTS.md`.
+
+**Changed**
+- `sv-map` accepts `style` and `mapOptions` (from the current Jurrgun version), so another
+  engine such as Mapbox GL JS can be passed in.
+- Switching between the free map and Mapbox saves your edits and reloads the page, because the
+  two map engines can't share one page.
+
 ## 1.1.0 · 2026-12-14 · Use your own AI
 
 **Added**

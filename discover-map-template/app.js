@@ -24,6 +24,7 @@
     c.places = Array.isArray(c.places) ? c.places : [];
     c.center = Array.isArray(c.center) ? c.center : [13.7563, 100.5018];
     c.zoom = Number(c.zoom) || 11;
+    c.mapbox = Object.assign({ token: "", style: "standard", light: "auto", threeD: true }, c.mapbox);
     for (const p of c.places) if (!p.id) p.id = uid();
   }
 
@@ -83,8 +84,11 @@
     if (mapApi && !rebuild) { mapApi.setPoints(points, { refit: false }); return; }
     const mine = ++building;
     mapApi?.destroy();
+    const setup = await mapSetup();
+    if (mine !== building) return;
     const extra = cfg.showFreeChip ? [{ value: "__free", label: cfg.lang === "th" ? "ฟรี" : "Free", icon: "💸", test: (p) => p.free }] : [];
     const next = await window.SVMap.createMap($("#map"), {
+      ...setup,
       lang: cfg.lang === "th" ? "th" : "en",
       center: cfg.center, zoom: cfg.zoom, points,
       chips: cfg.categories.map((c) => ({ value: c.id, label: c.label || c.id, icon: c.icon })),
@@ -95,6 +99,46 @@
     if (mine !== building) return;
     mapApi = next;
     mapApi.map?.on("click", (e) => { if (picking) finishPick(e.lngLat); });
+  }
+
+  // ---- Mapbox (optional), as on the Jurrgun Discover map. With a public token (pk.…):
+  // Mapbox GL JS and the 3D Mapbox Standard style. Without one, or if Mapbox won't load:
+  // MapLibre and free flat Esri / OpenStreetMap tiles.
+  const MAPBOX_GL = "https://cdn.jsdelivr.net/npm/mapbox-gl@3.34.2/dist/mapbox-gl";
+  let mapboxgl = null;
+  const mapboxToken = () => { const t = String(cfg.mapbox?.token || "").trim(); return t.startsWith("pk.") ? t : ""; };
+  function loadMapbox(token) {
+    if (mapboxgl) { mapboxgl.accessToken = token; return Promise.resolve(mapboxgl); }
+    return new Promise((ok, fail) => {
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = MAPBOX_GL + ".css"; document.head.appendChild(css);
+      const js = document.createElement("script"); js.src = MAPBOX_GL + ".js";
+      js.onload = () => { mapboxgl = window.mapboxgl; if (!mapboxgl) return fail(new Error("no mapboxgl")); mapboxgl.accessToken = token; ok(mapboxgl); };
+      js.onerror = fail; document.head.appendChild(js);
+    });
+  }
+  async function mapSetup() {
+    const token = mapboxToken();
+    if (String(cfg.mapbox?.token || "").trim().startsWith("sk.")) toast("That's a secret Mapbox token (sk.). Use a public one (pk.) — anyone can read this page's files.");
+    // MapLibre and Mapbox GL can't share one page (their workers clash), so switching
+    // engine after one has loaded saves the edits and reloads the page.
+    if ((token && window.maplibregl) || (!token && window.mapboxgl)) {
+      save(); location.reload();
+      return new Promise(() => {});
+    }
+    if (!token) return { basemap: "auto" };
+    try { await loadMapbox(token); } catch { toast("Mapbox didn't load, so the free map is showing."); return { basemap: "auto" }; }
+    const m = cfg.mapbox || {};
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dark = m.light === "night" || (m.light !== "day" && matchMedia("(prefers-color-scheme: dark)").matches);
+    const tilt = m.threeD !== false && !still;
+    return {
+      maplibregl: mapboxgl,
+      style: m.style === "satellite" ? "mapbox://styles/mapbox/standard-satellite" : "mapbox://styles/mapbox/standard",
+      mapOptions: {
+        pitch: tilt ? 50 : 0, bearing: tilt ? -12 : 0, language: cfg.lang === "th" ? "th" : "en", maxZoom: 19,
+        config: { basemap: { lightPreset: dark ? "night" : "day", show3dObjects: m.threeD !== false, showPointOfInterestLabels: false } },
+      },
+    };
   }
 
   function renderList() {
@@ -134,6 +178,9 @@
     $("#f-title").value = cfg.title || ""; $("#f-intro").value = cfg.intro || ""; $("#f-lang").value = cfg.lang === "th" ? "th" : "en";
     $("#f-brand").value = cfg.colors.brand; $("#f-highlight").value = cfg.colors.highlight; $("#f-bg").value = cfg.colors.background || "#faf7f2";
     $("#f-font").value = cfg.font || "";
+    $("#f-mb-token").value = cfg.mapbox.token || ""; $("#f-mb-style").value = cfg.mapbox.style || "standard";
+    $("#f-mb-light").value = cfg.mapbox.light || "auto"; $("#f-mb-3d").checked = cfg.mapbox.threeD !== false;
+    $("#mb-state").textContent = mapboxToken() ? (mapboxgl ? "Mapbox is on." : "Mapbox token set.") : "Mapbox is off: the free map is showing.";
   }
   function changed(opts) { save(); render(opts); fillEditor(); }
 
@@ -156,6 +203,9 @@
   for (const [id, set] of [["#f-title", (v) => (cfg.title = v)], ["#f-intro", (v) => (cfg.intro = v)], ["#f-font", (v) => (cfg.font = v)],
     ["#f-brand", (v) => (cfg.colors.brand = v)], ["#f-highlight", (v) => (cfg.colors.highlight = v)], ["#f-bg", (v) => (cfg.colors.background = v)]]) {
     $(id).addEventListener("input", (e) => { set(e.target.value); save(); applyLook(); });
+  }
+  for (const [id, key, read] of [["#f-mb-token", "token", (e) => e.target.value.trim()], ["#f-mb-style", "style", (e) => e.target.value], ["#f-mb-light", "light", (e) => e.target.value], ["#f-mb-3d", "threeD", (e) => e.target.checked]]) {
+    $(id).addEventListener("change", (e) => { cfg.mapbox[key] = read(e); changed({ rebuild: true }); });
   }
   $("#f-lang").addEventListener("change", (e) => { cfg.lang = e.target.value; changed({ rebuild: true }); });
   $("#f-center").addEventListener("click", () => {
@@ -278,6 +328,7 @@ RULES:
 - Each place needs "id" (unique short text), "title", and a position: "lat" and "lng" numbers, or "mapLink" (a full Google Maps link containing @lat,lng). Use real, accurate coordinates; if you are not sure of a place's position, leave lat/lng out, keep the place, and tell me which ones to check.
 - "category" must be the "id" of one of the categories. To add a filter chip, add to "categories": {"id": "short-id", "label": "Name", "icon": "emoji"}.
 - Optional place fields: icon (emoji), when, where, price, free (true/false), featured (true/false, gold pin), full (true/false, faded), area (true/false, dashed "roughly here" pin), link (URL), image (picture URL), note.
+- "mapbox": {"token": "pk.…" or "", "style": "standard" | "satellite", "light": "auto" | "day" | "night", "threeD": true/false}. Never change or invent the token; never put a secret "sk." token in it.
 - colors.brand / colors.highlight / colors.background are hex colours like "#0f6b5c". font is a Google Fonts name. lang is "en" or "th". center is [latitude, longitude].
 - Don't invent facts like prices, dates or opening hours. If you don't know, leave the field empty and say so after the code block.
 

@@ -70,6 +70,17 @@
     </div>
     <label>Font (Google Fonts name) <input id="f-font" placeholder="Anuphan" /></label>
     <button type="button" class="btn ghost" id="f-center">📍 Use the current map view as the start view</button>
+    <fieldset>
+      <legend>Mapbox map (optional)</legend>
+      <p class="ed-hint" id="mb-state"></p>
+      <p class="ed-hint">The Jurrgun map uses Mapbox for its 3D buildings and satellite view. Paste a <b>public</b> Mapbox token (starts with <code>pk.</code>) to turn it on. Leave it empty for the free map. Steps are in this folder's README.</p>
+      <label>Mapbox public token <input id="f-mb-token" placeholder="pk.…" autocomplete="off" spellcheck="false" /></label>
+      <div class="row2">
+        <label>Map style <select id="f-mb-style"><option value="standard">Standard (3D city)</option><option value="satellite">Satellite</option></select></label>
+        <label>Light <select id="f-mb-light"><option value="auto">Follow the device</option><option value="day">Day</option><option value="night">Night</option></select></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="f-mb-3d" /> 3D buildings and tilted view</label>
+    </fieldset>
   </div>
 
   <div class="ed-pane" data-pane="ai" hidden>

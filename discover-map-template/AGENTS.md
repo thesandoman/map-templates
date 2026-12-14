@@ -32,6 +32,7 @@ and `style.css`.
 | `center`, `zoom` | `[lat, lng]`, number |
 | `categories` | `[{ id, label, icon }]`: the filter chips |
 | `showFreeChip` | `true`/`false`: a "Free" chip for places with `free: true` |
+| `mapbox` | `{ token, style, light, threeD }`: optional Mapbox map, as on the Jurrgun Discover page. `token` is a public `pk.` token or `""` (free map). `style` is `"standard"` or `"satellite"`, `light` is `"auto"`, `"day"` or `"night"` |
 | `places` | see below |
 
 A place: `id` (unique), `title`, and a position: `lat` + `lng` numbers, or `mapLink` (a full
@@ -51,7 +52,22 @@ Google Maps / OpenStreetMap / Apple Maps link containing the coordinates; short
 - `aiPrompt`, `readAiAnswer`: the copy-paste round trip with a chat AI.
 - `COLS`, `parseCsv`: CSV export/import.
 
+## Mapbox
+
+- `mapSetup()` in `app.js` picks the engine. With a `pk.` token it loads Mapbox GL JS 3.34.2
+  (classic script from jsDelivr) and passes it to sv-map as `maplibregl`, with
+  `style: "mapbox://styles/mapbox/standard"` (or `standard-satellite`) and `mapOptions`
+  (pitch, bearing, `config.basemap.lightPreset`, `show3dObjects`). With no token, or if it fails
+  to load, it uses MapLibre and the free tiles.
+- MapLibre and Mapbox GL can't both load in one page (their workers clash), so switching engine
+  saves and reloads the page. Keep that.
+- Never write a token into files for the person unless they gave it to you. Never use a secret
+  `sk.` token. Setup steps for people are in `README.md` → "Use Mapbox".
+
 ## Common requests
+
+- **"Use Mapbox / make it 3D like Jurrgun"**: point them to README → "Use Mapbox" to get a `pk.`
+  token, then set `mapbox.token` (and `style`/`light`) in `my-places.js`.
 
 - **"Add these places"**: append to `places` with real coordinates (or a full map link),
   a fitting `category`, and an `icon`. Add a category if none fits.

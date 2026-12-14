@@ -29,6 +29,16 @@ window.MY_MAP = {
   },
   font: "Anuphan",                 // any Google Font name
 
+  // ---- Mapbox (optional): the 3D map the Jurrgun Discover page uses.
+  //      Paste a PUBLIC token (starts with "pk.") from account.mapbox.com → Tokens.
+  //      Leave token empty to use the free map instead. Steps: README.md → "Use Mapbox".
+  mapbox: {
+    token: "",
+    style: "standard",             // "standard" (3D city) or "satellite"
+    light: "auto",                 // "auto" (follow the device), "day" or "night"
+    threeD: true,                  // 3D buildings and a tilted view
+  },
+
   // ---- where the map opens before places load: [latitude, longitude]
   center: [13.7563, 100.5018],
   zoom: 11,

@@ -7,7 +7,7 @@ on screen with the **✎ Edit** button, without touching any code.
 | Folder | What it is | Comes from |
 |---|---|---|
 | [`live-dashboard-template/`](live-dashboard-template/) | A full-screen live map: status bar, layer chips, pins, news ticker, and Help / News / Add / Data / Info tabs | The Sanroo (แสนรู้) live map |
-| [`discover-map-template/`](discover-map-template/) | A page of places or events on a map, with filter chips, cards and a list view | The Jurrgun (BKK Social) Discover map |
+| [`discover-map-template/`](discover-map-template/) | A page of places or events on a map, with filter chips, cards and a list view. Optional Mapbox 3D map, like Jurrgun ([setup steps](discover-map-template/README.md#use-mapbox-optional-like-the-jurrgun-map)) | The Jurrgun (BKK Social) Discover map |
 
 Each folder works on its own, so you can copy just the one you need.
 
@@ -21,6 +21,10 @@ Each folder works on its own, so you can copy just the one you need.
    in the folder, in place of the old one.
 
 You need an internet connection: the map engine and the map pictures load from the web.
+
+The discover map can also run on **Mapbox** with 3D buildings, like the Jurrgun map. You need a
+free Mapbox account and a public token: see
+[discover-map-template → Use Mapbox](discover-map-template/README.md#use-mapbox-optional-like-the-jurrgun-map).
 
 ## Use your own AI to fill it in or change it
 
@@ -57,4 +61,5 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## Licence
 
 MIT (see [LICENSE](LICENSE)). The map engine (MapLibre GL, BSD) and the map data
-(© Esri, HERE, Garmin, © OpenStreetMap contributors) keep their own licences.
+(© Esri, HERE, Garmin, © OpenStreetMap contributors) keep their own licences. Mapbox GL JS,
+used only when you add a Mapbox token, is under the Mapbox Terms of Service.

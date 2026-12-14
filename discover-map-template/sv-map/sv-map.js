@@ -111,7 +111,9 @@ const kmBetween = (a, b) => {
  * @param {(visible: Point[]) => void} [opts.onFilter]
  * @param {string} [opts.skipHref]  "skip the map" link target (e.g. your list view)
  * @param {{id: string, type: "circle"|"line"|"fill", data: object, paint?: object, before?: string}[]} [opts.overlays]  extra GeoJSON layers
- * @param {any} [opts.maplibregl]  your own MapLibre GL module
+ * @param {any} [opts.maplibregl]  your own MapLibre GL module (or a compatible one, such as Mapbox GL JS)
+ * @param {string|object} [opts.style]  a full map style (URL or object), used instead of `basemap`
+ * @param {object} [opts.mapOptions]  extra options for the map constructor (pitch, bearing, …)
  */
 async function createMap(el, opts = {}) {
   const lang = opts.lang ?? (document.documentElement.lang === "en" ? "en" : "th");
@@ -252,7 +254,8 @@ async function createMap(el, opts = {}) {
     maxZoom: 18,
     ...(lim ? { maxBounds: [[lim.west, lim.south], [lim.east, lim.north]] } : {}),
     attributionControl: { compact: true },
-    style: {
+    ...(opts.mapOptions ?? {}),
+    style: opts.style ?? {
       version: 8,
       sources: Object.fromEntries(tiles.map((t, i) => [`b${i}`, { type: "raster", tiles: [t], tileSize: 256, maxzoom: t.includes("openstreetmap") ? 19 : 16, ...(i === 0 ? { attribution: credit } : {}) }])),
       layers: tiles.map((_, i) => ({ id: `b${i}`, type: "raster", source: `b${i}` })),
